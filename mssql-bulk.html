@@ -1,0 +1,57 @@
+<script type="text/javascript">
+    RED.nodes.registerType('mssql-bulk',{
+        category: 'storage',
+        color: '#c0deed',
+        defaults: {
+            name: {value:""},
+            server:{value:""},
+            serverPort:{value:"1433"},
+            username:{value:""},
+            password:{value:""},
+            database:{value:""},
+            bulksize:{value:100}
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "file.svg",
+        label: function() {
+            return this.name||"mssql-bulk";
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="mssql-bulk">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Name">
+        
+    </div>
+    <div class="form-row">
+        <label for="node-input-server"><i class="fa fa-server"></i> Mssql server</label>
+        <input type="text" id="node-input-server" placeholder="localhost">
+    </div>
+    <div class="form-row">
+        <label for="node-input-serverPort"><i class="fa fa-server"></i> Port</label>
+        <input type="text" id="node-input-serverPort" placeholder="1433">
+    </div>
+    <div class="form-row">
+        <label for="node-input-username"><i class="fa fa-user"></i> Username</label>
+        <input type="text" id="node-input-username" placeholder="username">
+    </div>
+    <div class="form-row">
+        <label for="node-input-password"><i class="fa fa-lock"></i> Password</label>
+        <input type="password" id="node-input-password">
+    </div>
+    <div class="form-row">
+        <label for="node-input-database"><i class="fa fa-lock"></i> Database</label>
+        <input type="text" id="node-input-database">
+    </div>
+    <div class="form-row">
+        <label for="node-input-bulksize"><i class="fa fa-number"></i> Bulksize</label>
+        <input type="text" id="node-input-bulksize">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mssql-bulk">
+    <p>A first test of my first node-red node</p>
+</script>
