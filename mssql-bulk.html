@@ -9,7 +9,10 @@
             username:{value:""},
             password:{value:""},
             database:{value:""},
-            bulksize:{value:100}
+            bulksize:{value:100},
+            separator:{value:";"},
+            gprefix:{value:""},
+            groupsize:{value:1}
         },
         inputs: 1,
         outputs: 1,
@@ -50,8 +53,79 @@
         <label for="node-input-bulksize"><i class="fa fa-number"></i> Bulksize</label>
         <input type="text" id="node-input-bulksize">
     </div>
+    <div class="form-row">
+        <label for="node-input-groupsize"><i class="fa fa-number"></i> Group size</label>
+        <input type="text" id="node-input-groupsize">
+    </div>
+    <div class="form-row">
+        <label for="node-input-gprefix"><i class="fa fa-number"></i> Group prefix</label>
+        <input type="text" id="node-input-gprefix">
+    </div>
+    <div class="form-row">
+        <label for="node-input-separator"><i class="fa fa-number"></i> Separator</label>
+        <input type="text" id="node-input-separator">
+    </div>
 </script>
 
 <script type="text/html" data-help-name="mssql-bulk">
-    <p>A first test of my first node-red node</p>
+    <p><b>MSSQL Bulk Node</b></p>
+    <p>This node allows you to perform bulk inserts or execute arbitrary SQL queries on a Microsoft SQL Server database.</p>
+
+    <h4>Configuration</h4>
+    <ul>
+        <li><b>Server</b>: The hostname or IP address of your SQL Server.</li>
+        <li><b>Server Port</b>: The port number of the SQL Server (default is 1433).</li>
+        <li><b>Username</b>: SQL Server login username.</li>
+        <li><b>Password</b>: SQL Server login password.</li>
+        <li><b>Database</b>: Name of the database to connect to.</li>
+        <li><b>Bulk Size</b>: Number of rows to include in each INSERT statement (max 1000 due to SQL Server limit). Only used for bulk inserts.</li>
+        <li><b>Group Size</b>: Number of INSERT statements to join together with ";" before executing. Helps avoid long query strings. Only used for bulk inserts.</li>
+        <li><b>Separator</b>: String used to join rows inside a bulk INSERT (usually a comma). Also used to join multiple queries when running more than one SELECT.</li>
+        <li><b>GPrefix</b>: Prefix for each INSERT statement (for example, <code>INSERT INTO MyTable VALUES </code>). Only used for bulk inserts.</li>
+    </ul>
+
+    <h4>Input Payload</h4>
+    <p>You can pass <code>msg.payload</code> in two formats:</p>
+    <ul>
+        <li><b>String</b>: A single SQL query to execute.<br>
+            Example: <code>msg.payload = "SELECT * FROM MyTable"</code></li>
+        <li><b>Array</b>: 
+            <ul>
+                <li><i>Bulk inserts</i>: Each array item is a row value string, e.g. 
+                    <code>('001','000001','100','2020-04-30')</code></li>
+                <li><i>Multiple queries</i>: Each array item is a complete SQL statement, e.g. 
+                    <code>["SELECT * FROM Customers", "SELECT * FROM Orders"]</code></li>
+            </ul>
+        </li>
+    </ul>
+
+    <h4>Using for Bulk Inserts</h4>
+    <p>The node will split the array into batches according to <b>Bulk Size</b> (max 1000 per batch) 
+    and execute them in groups according to <b>Group Size</b>. Execution progress is shown in the node status, 
+    and results are returned in <code>msg.payload</code>.</p>
+
+    <h4>Using for SELECT or Other Queries</h4>
+    <p>You can send a string (one query) or an array of strings (multiple queries). 
+    The results are returned in <code>msg.payload</code>. For multiple queries, the output is an array of recordsets.</p>
+
+    <div style="margin-top:10px; padding:8px; border:1px solid #ccc; background:#f9f9f9;">
+        <b>Important for multiple SELECT queries:</b><br>
+        To execute multiple SELECT statements in one go, set:
+        <ul>
+            <li><b>Separator</b>: <code>;</code></li>
+            <li><b>GPrefix</b>: leave empty</li>
+            <li><b>Bulk Size</b>: <code>1</code></li>
+            <li><b>Group Size</b>: <code>1</code></li>
+        </ul>
+        This ensures queries are concatenated correctly without INSERT batching logic interfering.
+    </div>
+
+    <h4>Notes</h4>
+    <ul>
+        <li>SQL Server has a maximum of 1000 row values per INSERT. The node automatically splits large datasets into safe batches.</li>
+        <li>For bulk inserts, use <b>Group Size</b> to control how many INSERT statements are executed together in a single query.</li>
+        <li><b>Payload as a string</b> is useful for running single queries without batching logic.</li>
+        <li><b>Payload as an array</b> can be used either for bulk inserts (rows) or multiple queries.</li>
+        <li>Execution count in the status shows the total number of rows inserted (only for bulk inserts).</li>
+    </ul>
 </script>

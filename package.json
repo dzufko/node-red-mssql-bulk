@@ -1,6 +1,6 @@
 {
     "name" : "node-red-mssql-bulk",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "A sample node for Node-RED",
     "dependencies": {
         "mssql":"11.0.1"
